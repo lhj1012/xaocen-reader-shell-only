@@ -1,0 +1,100 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# The .vscode folder contains launch configuration and tasks you configure in
+# VS Code which you may wish to be included in version control, so this line
+# is commented out by default.
+#.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/artifacts/
+/coverage/
+/android/build/
+.m1cache/
+.m2cache/
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+# Local user data and privacy-sensitive runtime material
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite-shm
+*.sqlite-wal
+*.bak
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+key.properties
+user_data/
+**/user_data/
+
+# Historical checkouts, local captures, and generated diagnostics
+/archive/
+/test_output/
+/artifacts/
+**/test_output/
+**/artifacts/
+*.log
+*.xml
+!android/**/*.xml
+!windows/**/*.xml
+
+# Build products and native experiment output
+**/build/
+**/.dart_tool/
+**/.idea/
+*.apk
+*.aab
+*.exe
+*.dll
+*.pdb
+*.so
+*.dylib
+*.dSYM/
+windows_engine_patches/**/fixture_evidence/
+windows_engine_patches/**/dcomp_interop_spike/*.exe
+windows_engine_patches/**/dcomp_interop_spike/*.png
+windows_engine_patches/**/dcomp_interop_spike/*.log
+
+# Raw legacy source exports may contain URLs, scripts, headers, or secrets.
+docs/M5_9D_*_LEGACY_*.json
+docs/M5_9D_12_1_LEGACY_SOURCE_PACK.json
+
+# Vendored plugin examples are upstream demo applications, not XAOCEN runtime code.
+third_party/flutter_tts/example/

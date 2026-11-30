@@ -1,0 +1,83 @@
+name: build-windows
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "lib/**"
+      - "pubspec.yaml"
+      - "pubspec.lock"
+      - "tools/**"
+      - "windows/**"
+      - "assets/**"
+      - ".github/workflows/build-windows.yml"
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    env:
+      # Flutter 3.44.7 == Dart 3.12.2，与工程 environment.sdk: ^3.12.2 匹配；
+      # windows_engine_patches/pinned_engine_revision.txt 锁定的引擎 revision 也属该版本。
+      FLUTTER_VERSION: "3.44.7"
+      PYTHONIOENCODING: "utf-8"
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Flutter ${{ env.FLUTTER_VERSION }} (manual SDK)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $zip = "$env:RUNNER_TEMP\flutter.zip"
+          $url = "https://storage.googleapis.com/flutter_infra_release/releases/stable/windows/flutter_windows_$env:FLUTTER_VERSION-stable.zip"
+          Write-Host "Downloading $url"
+          Invoke-WebRequest -Uri $url -OutFile $zip
+          Expand-Archive -Path $zip -DestinationPath "$env:RUNNER_TEMP\flutter_sdk" -Force
+          $sdk = "$env:RUNNER_TEMP\flutter_sdk\flutter"
+          Write-Host "SDK at $sdk"
+          Add-Content -Path $env:GITHUB_PATH -Value "$sdk\bin"
+          Add-Content -Path $env:GITHUB_ENV -Value "FLUTTER_ROOT=$sdk"
+          & "$sdk\bin\flutter" --version
+
+      - name: Cache pub + flutter artifacts
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ env.LOCALAPPDATA }}\Pub\Cache
+            ${{ env.RUNNER_TEMP }}\flutter_sdk\flutter\bin\cache
+          key: flutter-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock') }}
+          restore-keys: flutter-${{ env.FLUTTER_VERSION }}-
+
+      - uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Patch shell (只保留 书架/我的)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # 用 ASCII 别名，避免 Windows shell 下中文参数编码问题
+          python tools\patch_shell.py --root . --keep shelf,mine --drop-routes --perf
+          python tools\patch_tests.py --root . --keep shelf,mine
+          git --no-pager diff --stat
+
+      - name: flutter pub get
+        shell: pwsh
+        run: flutter pub get
+
+      - name: Build Windows release
+        shell: pwsh
+        run: flutter build windows --release --split-debug-info=build/symbols
+
+      - name: Verify AOT snapshot
+        shell: pwsh
+        run: |
+          # 首页/发现/订阅 是被删掉的一级导航标签，构建后不应再出现在 AOT 快照里。
+          # 这里用 Base64 传入中文，规避 Windows 控制台编码问题。
+          $targets = @('首页','发现','订阅') | ForEach-Object { [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($_)) }
+          python tools\audit_appso.py build\windows\x64\runner\Release\data\app.so --expect-absent-b64 ($targets -join ',')
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xaocen-reader-windows-x64
+          path: build/windows/x64/runner/Release
+          if-no-files-found: error
