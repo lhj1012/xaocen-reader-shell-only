@@ -59,6 +59,7 @@ jobs:
           python tools\patch_shell.py --root . --keep shelf,mine --drop-routes --perf
           python tools\patch_tests.py --root . --keep shelf,mine
           python tools\patch_reader_fixes.py --root .
+          python tools\patch_autoread_smooth.py --root .
           git --no-pager diff --stat
 
       - name: flutter pub get
