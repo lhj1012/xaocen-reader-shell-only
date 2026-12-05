@@ -53,9 +53,10 @@ REPO_METHOD = r'''
   /// 这里用新解析器重算派生数据与偏移，避免用户删书重导。
   Future<int> healEpubDerivedData() async {
     try {
-      final collections = await (_db.select(
-        _db.contentCollections,
-      )..where((t) => t.sourceId.like('epub-source:%'))).get();
+      final all = await listCollections();
+      final collections = all
+          .where((c) => c.sourceId.startsWith('epub-source:'))
+          .toList(growable: false);
       var healed = 0;
       for (final collection in collections) {
         try {
@@ -238,6 +239,15 @@ def patch_repo(root):
             src = (src[:last.end()] + '\n' + needed_import + src[last.end():])
         else:
             src = needed_import + '\n' + src
+    # ReaderContent 定义在 domain/reader/reader_content.dart
+    content_import = "import '../../domain/reader/reader_content.dart';"
+    if content_import not in src:
+        imports = list(re.finditer(r"^import .+;$", src, re.M))
+        if imports:
+            last = imports[-1]
+            src = (src[:last.end()] + '\n' + content_import + src[last.end():])
+        else:
+            src = content_import + '\n' + src
     write(p, src)
     return report(True, 'local_library_repository.dart: 加入 healEpubDerivedData()')
 
