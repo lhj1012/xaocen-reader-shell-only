@@ -61,6 +61,7 @@ jobs:
           python tools\patch_reader_fixes.py --root .
           python tools\patch_autoread_smooth.py --root .
           python tools\patch_epub_paragraph.py --root .
+          python tools\patch_epub_selfheal.py --root .
           git --no-pager diff --stat
 
       - name: flutter pub get
