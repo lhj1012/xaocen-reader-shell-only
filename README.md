@@ -1,4 +1,4 @@
-# XAOCEN Reader — Shell-Only（只保留 书架 / 我的）
+# XAOCEN Reader — 二改
 
 Windows 版改造：把一级导航裁掉「首页 / 发现 / 订阅」，只保留「书架 / 我的」，
 并对 IndexedStack 加 TickerMode 提升流畅度。**仓库放原始源码，补丁由 CI 现场打。**
