@@ -62,11 +62,20 @@ jobs:
           python tools\patch_autoread_smooth.py --root .
           python tools\patch_epub_paragraph.py --root .
           python tools\patch_epub_selfheal.py --root .
+          python tools\patch_comic_support.py --root .
+          python tools\patch_comic_import.py --root .
+          python tools\patch_comic_wiring.py --root .
+          python tools\patch_comic_assets.py --root .
+          python tools\patch_comic_fix.py --root .
           git --no-pager diff --stat
 
       - name: flutter pub get
         shell: pwsh
         run: flutter pub get
+
+      - name: Unit tests
+        shell: pwsh
+        run: flutter test test/unit/comic_import_test.dart
 
       - name: Build Windows release
         shell: pwsh
