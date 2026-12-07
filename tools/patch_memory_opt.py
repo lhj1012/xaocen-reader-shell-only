@@ -64,7 +64,7 @@ def patch_book_cover(root):
           file,
           fit: BoxFit.cover,
           // 按显示尺寸降采样解码：原图分辨率解码成 RGBA 后，一张
-          // 1000x1500 的封面约 5.7MB，几���本就会吃掉上百 MB。
+          // 1000x1500 的封面约 5.7MB，几十本就会吃掉上百 MB。
           cacheWidth: _bookCoverDecodeWidth(context),
           cacheHeight: _bookCoverDecodeWidth(context),
           errorBuilder: (_, _, _) => BookCoverPlaceholder(title: title),
