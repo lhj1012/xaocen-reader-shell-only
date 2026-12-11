@@ -65,6 +65,7 @@ jobs:
           python tools\patch_memory_opt.py --root .
           python tools\patch_remove_tts.py --root .
           python tools\patch_remove_tts_ui.py --root .
+          python tools\patch_memory_opt2.py --root .
           git --no-pager diff --stat
 
       - name: flutter pub get
@@ -84,11 +85,12 @@ jobs:
           $targets = @('首页','发现','订阅') | ForEach-Object { [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($_)) }
           python tools\audit_appso.py build\windows\x64\runner\Release\data\app.so --expect-absent-b64 ($targets -join ',')
 
-      - name: Verify TTS removal
+      - name: Verify removed features
         shell: pwsh
         run: |
-          # 朗读功能已移除：产物里不应再有 flutter_tts 插件与相关 AOT 符号。
-          python tools\audit_no_tts.py build\windows\x64\runner\Release
+          # 朗读 / 内容订阅 / 在线书源 / 平台诊断 / 快捷键指南 均已移除：
+          # 产物里不应再有对应的插件文件与 AOT 符号。
+          python tools\audit_no_removed.py build\windows\x64\runner\Release
 
       - uses: actions/upload-artifact@v4
         with:
